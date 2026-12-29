@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Princess Ribbon Shop — ลิงก์รวม ชำระเงิน & รีวิวลูกค้า</title>
+  <!-- Google Fonts: Mali & Prompt (Thai-friendly rounded typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mali: ['Mali', 'Prompt', 'sans-serif'],
+            prompt: ['Prompt', 'Mali', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --pink-primary: #FF8FB1;
+      --pink-soft: #FFB6C9;
+      --pink-deep: #D94E78;
+      --cream-bg: #FFF5F8;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --gold: #D4AF37;
+      --gold-soft: #F3E5AB;
+      --text-main: #5E3443;
+      --text-muted: #9B6F80;
+      --shadow-pink: 0 10px 30px -8px rgba(255, 143, 177, 0.35), 0 4px 12px -4px rgba(212, 175, 55, 0.12);
+    }
+
+    body[data-theme="peach"] {
+      --pink-primary: #FF9F87;
+      --pink-soft: #FFC4B2;
+      --pink-deep: #C95B42;
+      --cream-bg: #FFF7F4;
+      --text-main: #5C3A31;
+      --text-muted: #9E7366;
+      --shadow-pink: 0 10px 30px -8px rgba(255, 159, 135, 0.35), 0 4px 12px -4px rgba(212, 175, 55, 0.12);
+    }
+
+    body[data-theme="lavender"] {
+      --pink-primary: #B58BE8;
+      --pink-soft: #D7C4F0;
+      --pink-deep: #7B4CB3;
+      --cream-bg: #F8F5FF;
+      --text-main: #47365E;
+      --text-muted: #7F6B99;
+      --shadow-pink: 0 10px 30px -8px rgba(181, 139, 232, 0.35), 0 4px 12px -4px rgba(201, 169, 110, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Prompt', 'Mali', sans-serif;
+      color: var(--text-main);
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 182, 201, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(243, 229, 171, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255, 182, 201, 0.25) 0%, transparent 50%),
+        radial-gradient(rgba(217, 78, 120, 0.08) 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Mali', 'Prompt', sans-serif;
+    }
+
+    .princess-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 182, 201, 0.65);
+      box-shadow: var(--shadow-pink);
+      border-radius: 26px;
+      position: relative;
+    }
+
+    .lace-border {
+      border: 2px dashed rgba(212, 175, 55, 0.55);
+      border-radius: 20px;
+    }
+
+    .lace-scallop {
+      background-image: radial-gradient(circle at 10px 0, transparent 7px, rgba(255, 255, 255, 0.96) 7.5px);
+      background-size: 20px 10px;
+      background-repeat: repeat-x;
+      height: 10px;
+    }
+
+    .glossy-btn {
+      background: linear-gradient(180deg, var(--pink-soft) 0%, var(--pink-primary) 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 6px 18px -4px rgba(217, 78, 120, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .glossy-btn:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .glossy-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #C99E2B 100%);
+      color: #4A3210;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 6px 16px -4px rgba(212, 175, 55, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      transition: transform 0.16s ease;
+    }
+
+    .gold-btn:active {
+      transform: scale(0.97);
+    }
+
+    .line-btn {
+      background: linear-gradient(180deg, #32D874 0%, #06C755 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 20px -6px rgba(6, 199, 85, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .line-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Falling Particles */
+    #falling-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 35;
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -48px;
+      will-change: transform, opacity;
+      animation: fallDown linear infinite;
+      opacity: 0.82;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translate3d(0, -48px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.88;
+      }
+      85% {
+        opacity: 0.78;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, 40px), 108vh, 0) rotate(var(--spin-deg, 260deg));
+        opacity: 0;
+      }
+    }
+
+    /* Click Burst */
+    #burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 90;
+    }
+
+    .burst-item {
+      position: fixed;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: burstPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes burstPop {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+        opacity: 1;
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.08) rotate(var(--br));
+        opacity: 0;
+      }
+    }
+
+    /* Music disc spin */
+    .spin-slow {
+      animation: spinSlow 8s linear infinite;
+    }
+    .spin-paused {
+      animation-play-state: paused;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 245, 248, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 143, 177, 0.55);
+      border-radius: 999px;
+    }
+
+    /* Pulse status dot */
+    @keyframes statusPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+    .status-pulse {
+      animation: statusPulse 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body data-theme="rose">
+  <!-- Falling SVG/PNG Overlay Layer -->
+  <div id="falling-layer" aria-hidden="true"></div>
+  <!-- Click Burst SVG/PNG Overlay Layer -->
+  <div id="burst-layer" aria-hidden="true"></div>
+
+  <!-- Toast Container (Zero native alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-[400px] pointer-events-none"></div>
+
+  <!-- Root App Container -->
+  <div id="app" class="relative z-10 min-h-screen"></div>
+
+  <!-- Floating Music Player Widget (Visible on Public View) -->
+  <div id="music-widget" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[448px] transition-all duration-300"></div>
+
+  <!-- Hidden Audio Element for External/Uploaded Tracks -->
+  <audio id="bg-audio" preload="metadata"></audio>
+
+  <script>
+    /* =========================================================================
+       PRINCESS PINK WEB APP — ZERO NATIVE EMOJIS
+       All icons, stars, crowns, ribbons, petals, badges, and stickers are SVG/PNG
+       ========================================================================= */
+
+    // ---------- Custom SVG Library (Zero Unicode Emojis) ----------
+    const SVG_ICONS = {
+      crown: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 18L2 7L7.5 11.5L12 5L16.5 11.5L22 7L21 18H3Z" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="4.2" r="1.4" fill="#FF8FB1" stroke="#D4AF37" stroke-width="1"/><circle cx="2" cy="6.5" r="1.2" fill="#FF8FB1" stroke="#D4AF37" stroke-width="0.9"/><circle cx="22" cy="6.5" r="1.2" fill="#FF8FB1" stroke="#D4AF37" stroke-width="0.9"/><rect x="3" y="18" width="18" height="2.4" rx="1.2" fill="#D4AF37"/></svg>`,
+      ribbon: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12C9 8.5 3.5 7 3.5 10.5C3.5 13.5 8.5 13 12 12Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 12C15 8.5 20.5 7 20.5 10.5C20.5 13.5 15.5 13 12 12Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 13L7 20L10.5 18.5L12 13Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 13L17 20L13.5 18.5L12 13Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.2"/></svg>`,
+      heart: (cls = 'w-5 h-5', fill = '#FF8FB1', stroke = '#D94E78') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 20.5C12 20.5 3.5 15.2 3.5 8.8C3.5 6.1 5.6 4 8.2 4C9.9 4 11.4 4.9 12 6.3C12.6 4.9 14.1 4 15.8 4C18.4 4 20.5 6.1 20.5 8.8C20.5 15.2 12 20.5 12 20.5Z" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+      sparkle: (cls = 'w-5 h-5', fill = '#F3E5AB', stroke = '#D4AF37') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+      petal: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C16.5 6 19.5 10.5 17.5 15.5C16 19.2 12 21 12 21C12 21 8 19.2 6.5 15.5C4.5 10.5 7.5 6 12 3Z" fill="#FFC9D9" stroke="#E06D92" stroke-width="1.3"/><path d="M12 6V18" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity="0.7"/></svg>`,
+      star: (cls = 'w-5 h-5', filled = true) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.8L14.85 8.57L21.22 9.5L16.61 13.99L17.7 20.33L12 17.34L6.3 20.33L7.39 13.99L2.78 9.5L9.15 8.57L12 2.8Z" fill="${filled ? '#FFD166' : '#F2E5EA'}" stroke="${filled ? '#D4AF37' : '#D5BBC5'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+      line: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C6.48 3 2 6.58 2 11C2 14.96 5.58 18.28 10.42 18.89C10.75 18.96 11.2 19.11 11.31 19.4C11.41 19.66 11.38 20.06 11.34 20.32L11.2 21.18C11.15 21.44 10.99 22.19 12.08 21.73C13.17 21.27 17.96 18.27 20.1 15.8C21.58 14.2 22 12.66 22 11C22 6.58 17.52 3 12 3Z" fill="#FFFFFF"/><path d="M7.5 13V9H8.6V11.9H10.3V13H7.5ZM11.1 13V9H12.2V13H11.1ZM13.1 13V9H14.2L16.1 11.3V9H17.2V13H16.1L14.2 10.7V13H13.1Z" fill="#06C755"/></svg>`,
+      copy: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      check: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+      download: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      kbank: (cls = 'w-9 h-9') => `<svg class="${cls}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="12" fill="#138F2D"/><circle cx="20" cy="20" r="13" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M14 14H17.2V19.2L22.8 14H26.8L20.6 19.6L27 26H22.8L17.2 20.3V26H14V14Z" fill="#FFFFFF"/></svg>`,
+      truemoney: (cls = 'w-9 h-9') => `<svg class="${cls}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="12" fill="url(#tmGrad)"/><defs><linearGradient id="tmGrad" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#FF9E1B"/><stop offset="1" stop-color="#FF5000"/></linearGradient></defs><path d="M10 14L14.5 26H17.5L20 18.8L22.5 26H25.5L30 14H26.8L24 22L21.5 14H18.5L16 22L13.2 14H10Z" fill="#FFFFFF"/></svg>`,
+      promptpay: (cls = 'w-7 h-7') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#1E4B8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>`,
+      note: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#D94E78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#FFF0F5"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+      music: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      play: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8L7 4z"/></svg>`,
+      pause: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+      prev: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M18 19L8 12l10-7v14zM6 5h2v14H6V5z"/></svg>`,
+      next: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19l10-7L6 5v14zm10-14h2v14h-2V5z"/></svg>`,
+      volume: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      mute: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      settings: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      instagram: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>`,
+      facebook: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
+      tiktok: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+      shop: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      pin: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9H21L15.7 13L17.8 20L12 15.8L6.2 20L8.3 13L3 9H9.5L12 2Z"/></svg>`,
+      close: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      trash: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+      arrowUp: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+      arrowDown: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      plus: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      image: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      back: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+      db: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+      eye: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+    };
+
+    // Built-in Royal SVG Profile Frame Presets
+    const FRAME_PRESETS = {
+      royal_crown: {
+        name: 'Royal Lace Crown',
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="84" r="65" stroke="#D4AF37" stroke-width="3.5"/>
+          <circle cx="80" cy="84" r="70" stroke="#FFB6C9" stroke-width="3" stroke-dasharray="6 5"/>
+          <circle cx="80" cy="84" r="60" stroke="#FFF5F8" stroke-width="2"/>
+          <path d="M56 26L52 8L68 18L80 4L92 18L108 8L104 26H56Z" fill="#F3E5AB" stroke="#D4AF37" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="80" cy="4" r="3" fill="#FF8FB1" stroke="#D4AF37" stroke-width="1.2"/>
+          <circle cx="52" cy="8" r="2.5" fill="#FF8FB1" stroke="#D4AF37" stroke-width="1"/>
+          <circle cx="108" cy="8" r="2.5" fill="#FF8FB1" stroke="#D4AF37" stroke-width="1"/>
+          <circle cx="24" cy="122" r="4" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.2"/>
+          <circle cx="136" cy="122" r="4" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.2"/>
+        </svg>`
+      },
+      champagne_ribbon: {
+        name: 'Champagne Ribbon',
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="80" r="66" stroke="#F3E5AB" stroke-width="5"/>
+          <circle cx="80" cy="80" r="66" stroke="#D4AF37" stroke-width="1.8" stroke-dasharray="10 4"/>
+          <g transform="translate(80,144)">
+            <path d="M0 0C-14 -14 -30 -16 -28 -2C-26 10 -10 8 0 0Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="2"/>
+            <path d="M0 0C14 -14 30 -16 28 -2C26 10 10 8 0 0Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="2"/>
+            <circle cx="0" cy="0" r="6" fill="#F3E5AB" stroke="#D4AF37" stroke-width="2"/>
+          </g>
+        </svg>`
+      },
+      rose_halo: {
+        name: 'Rose Halo',
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="80" r="67" stroke="#FF8FB1" stroke-width="4"/>
+          <circle cx="80" cy="80" r="73" stroke="#D4AF37" stroke-width="1.8" stroke-dasharray="3 6"/>
+          <path d="M80 4L83 12L91 15L83 18L80 26L77 18L69 15L77 12L80 4Z" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.3"/>
+          <path d="M142 72L144 77L149 79L144 81L142 86L140 81L135 79L140 77L142 72Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="1"/>
+          <path d="M18 72L20 77L25 79L20 81L18 86L16 81L11 79L16 77L18 72Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="1"/>
+        </svg>`
+      },
+      none: { name: 'ไม่มีกรอบ', svg: '' }
+    };
+
+    // Default SVG Placeholder QR Code
+    function generateDefaultQRSvgDataUri() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <rect width="240" height="240" rx="20" fill="#FFFFFF"/>
+        <rect x="10" y="10" width="220" height="220" rx="14" fill="none" stroke="#FFB6C9" stroke-width="3" stroke-dasharray="6 4"/>
+        <rect x="28" y="28" width="54" height="54" rx="8" fill="#1E4B8A"/>
+        <rect x="37" y="37" width="36" height="36" rx="4" fill="#FFFFFF"/>
+        <rect x="45" y="45" width="20" height="20" rx="2" fill="#1E4B8A"/>
+        <rect x="158" y="28" width="54" height="54" rx="8" fill="#1E4B8A"/>
+        <rect x="167" y="37" width="36" height="36" rx="4" fill="#FFFFFF"/>
+        <rect x="175" y="45" width="20" height="20" rx="2" fill="#1E4B8A"/>
+        <rect x="28" y="158" width="54" height="54" rx="8" fill="#1E4B8A"/>
+        <rect x="37" y="167" width="36" height="36" rx="4" fill="#FFFFFF"/>
+        <rect x="45" y="175" width="20" height="20" rx="2" fill="#1E4B8A"/>
+        <g fill="#2C3E50">
+          <rect x="98" y="34" width="12" height="12"/><rect x="118" y="34" width="12" height="12"/><rect x="134" y="48" width="12" height="12"/>
+          <rect x="98" y="62" width="20" height="12"/><rect x="128" y="72" width="14" height="14"/>
+          <rect x="34" y="98" width="14" height="14"/><rect x="60" y="98" width="16" height="16"/><rect x="94" y="94" width="52" height="52" rx="10" fill="#FFF5F8" stroke="#FFB6C9" stroke-width="2"/>
+          <rect x="158" y="98" width="14" height="14"/><rect x="184" y="98" width="22" height="14"/>
+          <rect x="34" y="128" width="22" height="14"/><rect x="162" y="126" width="14" height="14"/><rect x="188" y="126" width="18" height="18"/>
+          <rect x="98" y="160" width="16" height="16"/><rect x="126" y="160" width="16" height="16"/><rect x="158" y="160" width="14" height="14"/>
+          <rect x="184" y="160" width="22" height="16"/><rect x="98" y="188" width="34" height="16"/><rect x="148" y="188" width="24" height="16"/><rect x="186" y="190" width="20" height="14"/>
+        </g>
+        <path d="M120 105L124 114L134 116L127 123L129 133L120 128L111 133L113 123L106 116L116 114L120 105Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="1.5"/>
+        <text x="120" y="226" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#D94E78">PROMPTPAY QR</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // Default Cute Banner & Avatar as clean SVG Data URIs
+    const DEFAULT_COVER_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFD1DF"/>
+            <stop offset="50%" stop-color="#FFF0F5"/>
+            <stop offset="100%" stop-color="#F7E7B8"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="320" fill="url(#bg)"/>
+        <circle cx="120" cy="70" r="90" fill="#FFFFFF" opacity="0.35"/>
+        <circle cx="690" cy="240" r="110" fill="#FFB6C9" opacity="0.28"/>
+        <circle cx="400" cy="140" r="120" fill="#FFFFFF" opacity="0.22"/>
+        <path d="M360 95L350 55L382 78L400 42L418 78L450 55L440 95H360Z" fill="#F3E5AB" stroke="#D4AF37" stroke-width="3" opacity="0.75"/>
+        <path d="M180 180L188 202L210 210L188 218L180 240L172 218L150 210L172 202L180 180Z" fill="#FFFFFF" opacity="0.8"/>
+        <path d="M620 80L626 96L642 102L626 108L620 124L614 108L598 102L614 96L620 80Z" fill="#D4AF37" opacity="0.5"/>
+      </svg>
+    `);
+
+    const DEFAULT_AVATAR_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+        <defs>
+          <radialGradient id="av" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#FFD1DF"/>
+          </radialGradient>
+        </defs>
+        <rect width="200" height="200" fill="url(#av)"/>
+        <path d="M100 106C76 80 34 68 34 94C34 116 74 114 100 106Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M100 106C124 80 166 68 166 94C166 116 126 114 100 106Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M92 112L62 162L88 150L100 112Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M108 112L138 162L112 150L100 112Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="100" cy="106" r="14" fill="#F3E5AB" stroke="#D4AF37" stroke-width="4"/>
+        <path d="M100 32L106 48L122 54L106 60L100 76L94 60L78 54L94 48L100 32Z" fill="#F3E5AB" stroke="#D4AF37" stroke-width="2.5"/>
+      </svg>
+    `);
+
+    // ---------- Supabase SQL Schema String (Copyable in Admin) ----------
+    const SUPABASE_SQL_SCHEMA = `-- Princess Pink Link-in-Bio Database Schema (Supabase)
+create table if not exists public.site_settings (
+  id integer primary key default 1,
+  shop_name text not null default 'Princess Ribbon Shop',
+  bio text default '',
+  status_text text default 'เปิดรับออเดอร์ตลอด 24 ชม.',
+  cover_url text default '',
+  avatar_url text default '',
+  frame_preset text default 'royal_crown',
+  custom_frame_url text default '',
+  theme text default 'rose',
+  line_url text default '',
+  falling_enabled boolean default true,
+  falling_assets text[] default array['petal','ribbon','sparkle','crown'],
+  burst_enabled boolean default true,
+  burst_assets text[] default array['heart','ribbon','sparkle','crown'],
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.payment_settings (
+  id integer primary key default 1,
+  kbank_number text default '',
+  kbank_name text default '',
+  wallet_number text default '',
+  wallet_name text default '',
+  promptpay_name text default '',
+  promptpay_qr_url text default '',
+  slip_memo_text text default '',
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.contact_links (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  subtitle text default '',
+  url text not null,
+  icon_type text default 'shop',
+  icon_url text default '',
+  sort_order integer default 0,
+  is_visible boolean default true,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.music_tracks (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  artist text default 'Princess Music Box',
+  audio_url text default '',
+  sort_order integer default 0,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  nickname text not null,
+  rating integer not null check (rating >= 1 and rating <= 5),
+  comment text not null,
+  image_url text default '',
+  sticker text default 'heart',
+  is_approved boolean default true,
+  is_pinned boolean default false,
+  created_at timestamptz default now()
+);
+
+-- Enable RLS (Customize policies for production)
+alter table public.site_settings enable row level security;
+alter table public.payment_settings enable row level security;
+alter table public.contact_links enable row level security;
+alter table public.music_tracks enable row level security;
+alter table public.reviews enable row level security;
+
+create policy "Public read site_settings" on public.site_settings for select using (true);
+create policy "Public read payment_settings" on public.payment_settings for select using (true);
+create policy "Public read contact_links" on public.contact_links for select using (true);
+create policy "Public read music_tracks" on public.music_tracks for select using (true);
+create policy "Public read approved reviews" on public.reviews for select using (is_approved = true);
+create policy "Public insert reviews" on public.reviews for insert with check (true);
+create policy "Auth manage all" on public.site_settings for all using (auth.role() = 'authenticated');
+create policy "Auth manage payments" on public.payment_settings for all using (auth.role() = 'authenticated');
+create policy "Auth manage links" on public.contact_links for all using (auth.role() = 'authenticated');
+create policy "Auth manage tracks" on public.music_tracks for all using (auth.role() = 'authenticated');
+create policy "Auth manage reviews" on public.reviews for all using (auth.role() = 'authenticated');`;
+
+    // ---------- Default Demo Data (Strictly Thai & Zero Native Emojis) ----------
+    const DEFAULT_STATE = {
+      site: {
+        shop_name: 'Princess Ribbon Shop',
+        bio: 'จำหน่ายเครื่องประดับโบว์เจ้าหญิง กิ๊บติดผม และของขวัญแฮนด์เมดสุดน่ารัก ส่งไวทุกวันจันทร์-เสาร์ แพ็กอย่างดีเหมือนของขวัญทุกกล่อง',
+        status_text: 'เปิดรับออเดอร์ตลอด 24 ชม.',
+        cover_url: DEFAULT_COVER_URI,
+        avatar_url: DEFAULT_AVATAR_URI,
+        frame_preset: 'royal_crown',
+        custom_frame_url: '',
+        theme: 'rose',
+        line_url: 'https://line.me/R/ti/p/@princessribbon',
+        falling_enabled: true,
+        falling_assets: ['petal', 'ribbon', 'sparkle', 'crown'],
+        burst_enabled: true,
+        burst_assets: ['heart', 'ribbon', 'sparkle', 'crown']
+      },
+      payment: {
+        kbank_number: '123-4-56789-0',
+        kbank_name: 'น.ส. พิมพ์ชนก หวานละมุน',
+        wallet_number: '089-999-8888',
+        wallet_name: 'พิมพ์ชนก หวานละมุน',
+        promptpay_name: 'Princess Ribbon Shop',
+        promptpay_qr_url: generateDefaultQRSvgDataUri(),
+        slip_memo_text: 'สั่งซื้อ Princess Ribbon / แจ้งชื่อเล่นในแชท LINE'
+      },
+      links: [
+        { id: 'lnk-1', title: 'Instagram ร้านหลัก', subtitle: '@princessribbon.th อัปเดตคอลเลกชันใหม่ทุกสัปดาห์', url: 'https://instagram.com', icon_type: 'instagram', icon_url: '', sort_order: 1, is_visible: true },
+        { id: 'lnk-2', title: 'TikTok รีวิวงานจริง', subtitle: 'ดูคลิปแพ็กของและรีวิวสีโบว์แบบชัดๆ', url: 'https://tiktok.com', icon_type: 'tiktok', icon_url: '', sort_order: 2, is_visible: true },
+        { id: 'lnk-3', title: 'Facebook Page', subtitle: 'แจ้งโปรโมชันและรอบส่งสินค้าประจำวัน', url: 'https://facebook.com', icon_type: 'facebook', icon_url: '', sort_order: 3, is_visible: true },
+        { id: 'lnk-4', title: 'Shopee Mall', subtitle: 'ช้อปสะดวกเก็บโค้ดส่งฟรีได้ทุกเดือน', url: 'https://shopee.co.th', icon_type: 'shop', icon_url: '', sort_order: 4, is_visible: true }
+      ],
+      tracks: [
+        { id: 'trk-1', title: 'กล่องดนตรีเจ้าหญิง (Music Box)', artist: 'Princess Original', audio_url: '', sort_order: 1 },
+        { id: 'trk-2', title: 'สายลมกลีบกุหลาบ (Rose Breeze)', artist: 'Sweet Melody', audio_url: '', sort_order: 2 }
+      ],
+      reviews: [
+        {
+          id: 'rev-1',
+          nickname: 'น้องมายด์',
+          rating: 5,
+          comment: 'งานจริงน่ารักมากกก ผ้าซาตินนุ่มละมุน แพ็กกล่องมาหอมและเรียบร้อยสุดๆ สั่งซ้ำรอบที่ 3 แล้วค่ะ',
+          image_url: '',
+          sticker: 'crown',
+          is_approved: true,
+          is_pinned: true,
+          created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+        },
+        {
+          id: 'rev-2',
+          nickname: 'คุณแพรว',
+          rating: 5,
+          comment: 'แม่ค้าตอบไวใจดีมาก ส่งของไววันเดียวถึง โบว์สีชมพูแชมเปญสวยตรงปกเป๊ะเลยค่ะ',
+          image_url: '',
+          sticker: 'ribbon',
+          is_approved: true,
+          is_pinned: false,
+          created_at: new Date(Date.now() - 86400000 * 5).toISOString()
+        },
+        {
+          id: 'rev-3',
+          nickname: 'เจสซี่',
+          rating: 4,
+          comment: 'สินค้าดีไซน์น่ารักไม่ซ้ำใคร ได้ของแถมเป็นสติกเกอร์ด้วย ประทับใจมากๆ ค่ะ',
+          image_url: '',
+          sticker: 'heart',
+          is_approved: true,
+          is_pinned: false,
+          created_at: new Date(Date.now() - 86400000 * 8).toISOString()
+        }
+      ]
+    };
+
+    // ---------- Local Storage Keys ----------
+    const STORAGE_DATA_KEY = 'princess_ribbon_data_v1';
+    const STORAGE_SB_KEY = 'princess_ribbon_sb_config_v1';
+
+    let state = loadState();
+    let sbConfig = loadSbConfig();
+    let sbClient = null;
+    let isDemoAdmin = false;
+    let isSbAuthenticated = false;
+    let currentRoute = window.location.hash === '#/admin' ? 'admin' : 'public';
+    let adminTab = 'profile';
+    let reviewModalOpen = false;
+    let reviewDraft = { nickname: '', rating: 5, comment: '', sticker: 'heart', image_url: '' };
+
+    // Audio State
+    let audioCtx = null;
+    let isPlaying = false;
+    let isMuted = false;
+    let volume = 0.55;
+    let currentTrackIdx = 0;
+    let synthInterval = null;
+    let synthStep = 0;
+    let bgAudioEl = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DATA_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          site: { ...DEFAULT_STATE.site, ...(parsed.site || {}) },
+          payment: { ...DEFAULT_STATE.payment, ...(parsed.payment || {}) },
+          links: Array.isArray(parsed.links) ? parsed.links : structuredClone(DEFAULT_STATE.links),
+          tracks: Array.isArray(parsed.tracks) && parsed.tracks.length ? parsed.tracks : structuredClone(DEFAULT_STATE.tracks),
+          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : structuredClone(DEFAULT_STATE.reviews)
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม แนะนำให้ใช้รูปขนาดเล็กลง', 'warning');
+      }
+    }
+
+    function loadSbConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SB_KEY);
+        return raw ? JSON.parse(raw) : { url: '', anonKey: '' };
+      } catch {
+        return { url: '', anonKey: '' };
+      }
+    }
+
+    function initSupabase() {
+      if (sbConfig.url && sbConfig.anonKey && window.supabase) {
+        try {
+          sbClient = window.supabase.createClient(sbConfig.url, sbConfig.anonKey);
+        } catch (e) {
+          sbClient = null;
+        }
+      } else {
+        sbClient = null;
+      }
+    }
+
+    // ---------- Helper Utilities ----------
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatThaiDate(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return '';
+      }
+    }
+
+    function copyText(text, label = 'คัดลอกเรียบร้อยแล้ว') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label, 'success');
+        playChime();
+      } catch {
+        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg = type === 'warning'
+        ? 'bg-amber-50 border-amber-300 text-amber-800'
+        : 'bg-white/95 border-pink-300 text-[#5E3443]';
+      const icon = type === 'warning' ? SVG_ICONS.sparkle('w-4 h-4 shrink-0') : SVG_ICONS.crown('w-4 h-4 shrink-0');
+      el.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-full border shadow-lg text-xs font-medium transition-all duration-300 ${bg}`;
+      el.innerHTML = `${icon}<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // ---------- Web Audio API: Fairy Chime & Music Box Synth ----------
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime() {
+      if (isMuted) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [1046.5, 1318.5, 1567.98]; // C6, E6, G6 sparkle triad
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.045);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.07 * volume, now + idx * 0.045 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.045);
+        osc.stop(now + idx * 0.045 + 0.45);
+      });
+    }
+
+    const MELODY_NOTES = [
+      523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33,
+      523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25
+    ];
+
+    function stopSynthMelody() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+    }
+
+    function startSynthMelody() {
+      stopSynthMelody();
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const playNote = () => {
+        if (!isPlaying || isMuted) return;
+        const now = ctx.currentTime;
+        const freq = MELODY_NOTES[synthStep % MELODY_NOTES.length];
+        synthStep++;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055 * volume, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.76);
+      };
+      playNote();
+      synthInterval = setInterval(playNote, 560);
+    }
+
+    function togglePlay() {
+      const track = state.tracks[currentTrackIdx] || state.tracks[0];
+      if (!track) return;
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        if (track.audio_url) {
+          stopSynthMelody();
+          bgAudioEl.src = track.audio_url;
+          bgAudioEl.volume = isMuted ? 0 : volume;
+          bgAudioEl.loop = true;
+          bgAudioEl.play().catch(() => {
+            showToast('ไม่สามารถเล่นลิงก์เสียงได้ ใช้เสียงกล่องดนตรีแทนชั่วคราว', 'warning');
+            startSynthMelody();
+          });
+        } else {
+          bgAudioEl.pause();
+          startSynthMelody();
+        }
+      } else {
+        bgAudioEl.pause();
+        stopSynthMelody();
+      }
+      renderMusicWidget();
+    }
+
+    function switchTrack(delta) {
+      if (!state.tracks.length) return;
+      currentTrackIdx = (currentTrackIdx + delta + state.tracks.length) % state.tracks.length;
+      if (isPlaying) {
+        isPlaying = false;
+        togglePlay();
+      } else {
+        renderMusicWidget();
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (bgAudioEl) bgAudioEl.volume = isMuted ? 0 : volume;
+      renderMusicWidget();
+    }
+
+    function setVolume(val) {
+      volume = Math.max(0, Math.min(1, parseFloat(val)));
+      if (bgAudioEl) bgAudioEl.volume = isMuted ? 0 : volume;
+    }
+
+    // ---------- Falling Particles & Click Burst ----------
+    function renderFallingParticles() {
+      const layer = document.getElementById('falling-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      if (!state.site.falling_enabled) return;
+      const assets = state.site.falling_assets || ['petal', 'ribbon', 'sparkle'];
+      if (!assets.length) return;
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const key = assets[i % assets.length];
+        const el = document.createElement('div');
+        el.className = 'falling-item';
+        const left = (Math.random() * 96).toFixed(1);
+        const duration = (10 + Math.random() * 11).toFixed(1);
+        const delay = (-Math.random() * 12).toFixed(1);
+        const drift = (Math.random() * 80 - 40).toFixed(0) + 'px';
+        const spin = (Math.random() * 320 - 160).toFixed(0) + 'deg';
+        el.style.left = left + '%';
+        el.style.animationDuration = duration + 's';
+        el.style.animationDelay = delay + 's';
+        el.style.setProperty('--drift-x', drift);
+        el.style.setProperty('--spin-deg', spin);
+        if (key.startsWith('http') || key.startsWith('data:')) {
+          el.innerHTML = `<img src="${escapeHtml(key)}" alt="" class="w-6 h-6 object-contain" />`;
+        } else {
+          const fn = SVG_ICONS[key] || SVG_ICONS.petal;
+          el.innerHTML = fn('w-5 h-5');
+        }
+        layer.appendChild(el);
+      }
+    }
+
+    function spawnClickBurst(clientX, clientY) {
+      if (!state.site.burst_enabled) return;
+      const layer = document.getElementById('burst-layer');
+      if (!layer) return;
+      const assets = state.site.burst_assets || ['heart', 'ribbon', 'sparkle', 'crown'];
+      if (!assets.length) return;
+      const count = 7;
+      for (let i = 0; i < count; i++) {
+        const key = assets[i % assets.length];
+        const el = document.createElement('div');
+        el.className = 'burst-item';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+        const dist = 36 + Math.random() * 44;
+        el.style.left = clientX + 'px';
+        el.style.top = clientY + 'px';
+        el.style.setProperty('--bx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        el.style.setProperty('--by', (Math.sin(angle) * dist - 14).toFixed(1) + 'px');
+        el.style.setProperty('--br', (Math.random() * 120 - 60).toFixed(0) + 'deg');
+        if (key.startsWith('http') || key.startsWith('data:')) {
+          el.innerHTML = `<img src="${escapeHtml(key)}" alt="" class="w-6 h-6 object-contain" />`;
+        } else {
+          const fn = SVG_ICONS[key] || SVG_ICONS.heart;
+          el.innerHTML = fn('w-5 h-5');
+        }
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    // ---------- Download PromptPay QR ----------
+    function downloadQR() {
+      const url = state.payment.promptpay_qr_url;
+      if (!url) {
+        showToast('ยังไม่มีรูป QR Code สำหรับดาวน์โหลด', 'warning');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'promptpay-qr-princess-ribbon.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('กำลังบันทึกรูป PromptPay QR', 'success');
+      playChime();
+    }
+
+    // ---------- File Upload Helper (Base64 for Demo Mode) ----------
+    function readFileAsDataUrl(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => callback(reader.result);
+      reader.readAsDataURL(file);
+    }
+
+    // ---------- Render Music Widget ----------
+    function renderMusicWidget() {
+      const el = document.getElementById('music-widget');
+      if (!el) return;
+      if (currentRoute === 'admin') {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.remove('hidden');
+      const track = state.tracks[currentTrackIdx] || { title: 'กล่องดนตรีเจ้าหญิง', artist: 'Princess' };
+      el.innerHTML = `
+        <div class="princess-card px-3.5 py-2.5 flex items-center gap-2.5 bg-white/95">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-2 border-pink-200 bg-gradient-to-br from-pink-100 to-amber-50 text-[#D94E78] ${isPlaying ? 'spin-slow' : 'spin-slow spin-paused'}">
+            ${SVG_ICONS.music('w-4 h-4')}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-semibold truncate text-[#5E3443]">${escapeHtml(track.title)}</p>
+            <p class="text-[10px] truncate text-[#9B6F80]">${escapeHtml(track.artist || 'Princess Music')}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="switchTrack(-1)" class="w-7 h-7 rounded-full flex items-center justify-center text-[#9B6F80] hover:bg-pink-50" title="เพลงก่อนหน้า">${SVG_ICONS.prev('w-3.5 h-3.5')}</button>
+            <button onclick="togglePlay(); playChime();" class="w-8 h-8 rounded-full glossy-btn flex items-center justify-center" title="เล่น/หยุด">${isPlaying ? SVG_ICONS.pause('w-3.5 h-3.5') : SVG_ICONS.play('w-3.5 h-3.5')}</button>
+            <button onclick="switchTrack(1)" class="w-7 h-7 rounded-full flex items-center justify-center text-[#9B6F80] hover:bg-pink-50" title="เพลงถัดไป">${SVG_ICONS.next('w-3.5 h-3.5')}</button>
+            <button onclick="toggleMute()" class="w-7 h-7 rounded-full flex items-center justify-center text-[#9B6F80] hover:bg-pink-50" title="ปิด/เปิดเสียง">${isMuted ? SVG_ICONS.mute('w-3.5 h-3.5') : SVG_ICONS.volume('w-3.5 h-3.5')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- Render Public Link-in-Bio View ----------
+    function renderPublicView() {
+      const app = document.getElementById('app');
+      document.body.setAttribute('data-theme', state.site.theme || 'rose');
+
+      const approvedReviews = [...state.reviews]
+        .filter(r => r.is_approved)
+        .sort((a, b) => (b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0) || new Date(b.created_at) - new Date(a.created_at));
+
+      const avgRating = approvedReviews.length
+        ? (approvedReviews.reduce((s, r) => s + r.rating, 0) / approvedReviews.length).toFixed(1)
+        : '5.0';
+
+      const visibleLinks = [...state.links]
+        .filter(l => l.is_visible)
+        .sort((a, b) => a.sort_order - b.sort_order);
+
+      const frameHtml = state.site.custom_frame_url
+        ? `<img src="${escapeHtml(state.site.custom_frame_url)}" alt="Frame" class="absolute inset-0 w-full h-full object-contain pointer-events-none scale-110" />`
+        : `<div class="absolute inset-0 pointer-events-none scale-110">${(FRAME_PRESETS[state.site.frame_preset] || FRAME_PRESETS.royal_crown).svg}</div>`;
+
+      app.innerHTML = `
+        <main class="max-w-[480px] mx-auto px-3.5 pt-4 pb-28 space-y-4">
+          <!-- Profile & Cover Card -->
+          <section class="princess-card overflow-hidden">
+            <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-pink-100">
+              <img src="${escapeHtml(state.site.cover_url || DEFAULT_COVER_URI)}" alt="Cover" class="w-full h-full object-cover" onerror="this.src='${DEFAULT_COVER_URI}'" />
+              <div class="absolute inset-x-0 bottom-0 lace-scallop"></div>
+            </div>
+
+            <div class="px-5 pb-5 text-center relative">
+              <!-- Avatar with Custom Frame Overlay -->
+              <div class="relative w-28 h-28 mx-auto -mt-14 mb-3 cursor-pointer select-none" onclick="spawnClickBurst(event.clientX, event.clientY); playChime();">
+                <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-md absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white">
+                  <img src="${escapeHtml(state.site.avatar_url || DEFAULT_AVATAR_URI)}" alt="Avatar" class="w-full h-full object-cover" onerror="this.src='${DEFAULT_AVATAR_URI}'" />
+                </div>
+                ${frameHtml}
+              </div>
+
+              <h1 class="font-display text-2xl font-bold tracking-tight text-[#5E3443] flex items-center justify-center gap-1.5">
+                ${SVG_ICONS.sparkle('w-4 h-4')}
+                <span>${escapeHtml(state.site.shop_name)}</span>
+                ${SVG_ICONS.sparkle('w-4 h-4')}
+              </h1>
+
+              <!-- Status Badge (Zero Native Emoji) -->
+              <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 status-pulse"></span>
+                <span>${escapeHtml(state.site.status_text)}</span>
+              </div>
+
+              <p class="mt-3 text-[13px] leading-relaxed text-[#7C5363]">${escapeHtml(state.site.bio)}</p>
+
+              <!-- Primary LINE CTA -->
+              <div class="mt-4">
+                <a href="${escapeHtml(state.site.line_url || '#')}" target="_blank" rel="noopener noreferrer" onclick="spawnClickBurst(event.clientX, event.clientY); playChime();" class="line-btn w-full py-3.5 px-5 rounded-full flex items-center justify-center gap-2.5 text-sm font-semibold">
+                  ${SVG_ICONS.line('w-6 h-6')}
+                  <span>สั่งซื้อ / ติดต่อทาง LINE</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Custom Contact & Social Links -->
+          <section class="princess-card p-4 space-y-2.5">
+            <div class="flex items-center gap-2 px-1 mb-1">
+              ${SVG_ICONS.ribbon('w-5 h-5')}
+              <h2 class="font-display text-base font-bold text-[#5E3443]">ช่องทางติดตาม & สั่งซื้อ</h2>
+            </div>
+            ${visibleLinks.map(lnk => `
+              <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" onclick="spawnClickBurst(event.clientX, event.clientY); playChime();" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-pink-100 hover:border-pink-300 shadow-sm transition active:scale-[0.99]">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-50 to-amber-50 border border-pink-200 flex items-center justify-center shrink-0 text-[#D94E78]">
+                  ${lnk.icon_url
+                    ? `<img src="${escapeHtml(lnk.icon_url)}" alt="" class="w-6 h-6 object-contain" />`
+                    : (SVG_ICONS[lnk.icon_type] || SVG_ICONS.shop)('w-5 h-5')}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold text-[#5E3443] truncate">${escapeHtml(lnk.title)}</p>
+                  ${lnk.subtitle ? `<p class="text-[11px] text-[#9B6F80] truncate">${escapeHtml(lnk.subtitle)}</p>` : ''}
+                </div>
+                <span class="text-pink-400">${SVG_ICONS.sparkle('w-4 h-4')}</span>
+              </a>
+            `).join('') || `<p class="text-xs text-center text-[#9B6F80] py-3">ยังไม่มีลิงก์ที่เปิดใช้งาน</p>`}
+          </section>
+
+          <!-- Payment & Transfer Info -->
+          <section class="princess-card p-4 space-y-3">
+            <div class="flex items-center gap-2 px-1">
+              ${SVG_ICONS.crown('w-5 h-5')}
+              <h2 class="font-display text-base font-bold text-[#5E3443]">ช่องทางการชำระเงิน</h2>
+            </div>
+
+            <!-- KBANK Card -->
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 to-white border border-emerald-200/80 flex items-center gap-3">
+              ${SVG_ICONS.kbank('w-10 h-10 shrink-0')}
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-semibold text-emerald-700">ธนาคารกสิกรไทย (KBANK)</p>
+                <p class="text-base font-bold tracking-wide text-[#2A3B30] font-display">${escapeHtml(state.payment.kbank_number)}</p>
+                <p class="text-[11px] text-[#6B7F71] truncate">${escapeHtml(state.payment.kbank_name)}</p>
+              </div>
+              <button onclick="copyText('${escapeHtml(state.payment.kbank_number.replace(/-/g, ''))}', 'คัดลอกเลขบัญชี KBANK แล้ว'); spawnClickBurst(event.clientX, event.clientY);" class="px-3 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center gap-1 shrink-0 shadow-sm active:scale-95">
+                ${SVG_ICONS.copy('w-3.5 h-3.5')}
+                <span>คัดลอก</span>
+              </button>
+            </div>
+
+            <!-- TrueMoney Wallet Card -->
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-orange-50/90 to-white border border-orange-200/80 flex items-center gap-3">
+              ${SVG_ICONS.truemoney('w-10 h-10 shrink-0')}
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-semibold text-orange-600">TrueMoney Wallet</p>
+                <p class="text-base font-bold tracking-wide text-[#4A2E20] font-display">${escapeHtml(state.payment.wallet_number)}</p>
+                <p class="text-[11px] text-[#8B6B5C] truncate">${escapeHtml(state.payment.wallet_name)}</p>
+              </div>
+              <button onclick="copyText('${escapeHtml(state.payment.wallet_number.replace(/-/g, ''))}', 'คัดลอกเบอร์วอลเล็ทแล้ว'); spawnClickBurst(event.clientX, event.clientY);" class="px-3 py-2 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-medium flex items-center gap-1 shrink-0 shadow-sm active:scale-95">
+                ${SVG_ICONS.copy('w-3.5 h-3.5')}
+                <span>คัดลอก</span>
+              </button>
+            </div>
+
+            <!-- PromptPay QR Code Card -->
+            <div class="p-4 rounded-2xl bg-white lace-border text-center space-y-2.5">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4B8A]">
+                ${SVG_ICONS.promptpay('w-5 h-5')}
+                <span>สแกนชำระผ่าน PromptPay QR</span>
+              </div>
+              <div class="w-44 h-44 mx-auto rounded-2xl overflow-hidden border border-pink-200 bg-white p-1.5 shadow-sm">
+                <img src="${escapeHtml(state.payment.promptpay_qr_url || generateDefaultQRSvgDataUri())}" alt="PromptPay QR" class="w-full h-full object-contain" />
+              </div>
+              <p class="text-xs font-medium text-[#7C5363]">${escapeHtml(state.payment.promptpay_name)}</p>
+              <button onclick="downloadQR(); spawnClickBurst(event.clientX, event.clientY);" class="gold-btn px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                ${SVG_ICONS.download('w-4 h-4')}
+                <span>บันทึกรูป QR</span>
+              </button>
+            </div>
+
+            <!-- Slip Memo Copy Card -->
+            <div class="p-3.5 rounded-2xl bg-[#FFF0F5] border border-pink-200 space-y-2">
+              <div class="flex items-center gap-1.5 text-xs font-semibold text-[#D94E78]">
+                ${SVG_ICONS.note('w-4 h-4')}
+                <span>ข้อความโน้ตแปะสลิปโอนเงิน</span>
+              </div>
+              <p class="text-xs text-[#5E3443] bg-white px-3 py-2 rounded-xl border border-pink-100">${escapeHtml(state.payment.slip_memo_text)}</p>
+              <button onclick="copyText('${escapeHtml(state.payment.slip_memo_text)}', 'คัดลอกโน้ตแปะสลิปเรียบร้อย'); spawnClickBurst(event.clientX, event.clientY);" class="glossy-btn w-full py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5">
+                ${SVG_ICONS.copy('w-3.5 h-3.5')}
+                <span>คัดลอกโน้ตแปะสลิป</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Customer Reviews Section -->
+          <section class="princess-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  ${SVG_ICONS.heart('w-5 h-5')}
+                  <h2 class="font-display text-base font-bold text-[#5E3443]">รีวิวจากลูกค้าที่น่ารัก</h2>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <div class="flex items-center gap-0.5">
+                    ${[1, 2, 3, 4, 5].map(i => SVG_ICONS.star('w-3.5 h-3.5', i <= Math.round(Number(avgRating)))).join('')}
+                  </div>
+                  <span class="text-xs font-bold text-[#D94E78]">${avgRating}</span>
+                  <span class="text-[11px] text-[#9B6F80]">(${approvedReviews.length} รีวิว)</span>
+                </div>
+              </div>
+              <button onclick="reviewModalOpen = true; renderPublicView(); playChime();" class="glossy-btn px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1 shrink-0">
+                ${SVG_ICONS.plus('w-3.5 h-3.5')}
+                <span>เขียนรีวิว</span>
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${approvedReviews.map(rev => `
+                <article class="p-3.5 rounded-2xl bg-white border ${rev.is_pinned ? 'border-amber-300 shadow-sm' : 'border-pink-100'} space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <div class="w-8 h-8 rounded-full bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0">
+                        ${(SVG_ICONS[rev.sticker] || SVG_ICONS.heart)('w-4 h-4')}
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs font-bold text-[#5E3443]">${escapeHtml(rev.nickname)}</span>
+                          ${rev.is_pinned ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">${SVG_ICONS.pin('w-2.5 h-2.5')} ปักหมุด</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-0.5 mt-0.5">
+                          ${[1, 2, 3, 4, 5].map(i => SVG_ICONS.star('w-3 h-3', i <= rev.rating)).join('')}
+                        </div>
+                      </div>
+                    </div>
+                    <span class="text-[10px] text-[#9B6F80] shrink-0">${formatThaiDate(rev.created_at)}</span>
+                  </div>
+                  <p class="text-xs leading-relaxed text-[#6E4554]">${escapeHtml(rev.comment)}</p>
+                  ${rev.image_url ? `<img src="${escapeHtml(rev.image_url)}" alt="Review photo" class="w-full max-h-52 object-cover rounded-xl border border-pink-100" />` : ''}
+                </article>
+              `).join('') || `<p class="text-xs text-center text-[#9B6F80] py-4">ยังไม่มีรีวิว เป็นคนแรกที่มารีวิวให้ร้านได้เลย</p>`}
+            </div>
+          </section>
+
+          <!-- Subtle Footer with Admin Link -->
+          <footer class="text-center pt-2 pb-4 space-y-2">
+            <p class="text-[11px] text-[#9B6F80]">${escapeHtml(state.site.shop_name)} — ขอบคุณที่แวะมาอุดหนุนนะคะ</p>
+            <button onclick="navigateTo('admin')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-pink-200 text-[11px] text-[#9B6F80] hover:text-[#D94E78] hover:border-pink-300 transition">
+              ${SVG_ICONS.settings('w-3.5 h-3.5')}
+              <span>เข้าสู่ระบบหลังบ้าน (Admin)</span>
+            </button>
+          </footer>
+        </main>
+
+        ${reviewModalOpen ? renderReviewModal() : ''}
+      `;
+      renderMusicWidget();
+    }
+
+    function renderReviewModal() {
+      return `
+        <div class="fixed inset-0 z-[100] bg-[#5E3443]/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="princess-card w-full max-w-[420px] p-5 bg-white space-y-3.5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                ${SVG_ICONS.crown('w-5 h-5')}
+                <h3 class="font-display text-base font-bold text-[#5E3443]">เขียนรีวิวให้ร้าน</h3>
+              </div>
+              <button onclick="reviewModalOpen = false; renderPublicView();" class="w-8 h-8 rounded-full bg-pink-50 flex items-center justify-center text-[#9B6F80]">${SVG_ICONS.close('w-4 h-4')}</button>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[#5E3443]">ชื่อเล่นของคุณ</label>
+              <input type="text" value="${escapeHtml(reviewDraft.nickname)}" oninput="reviewDraft.nickname = this.value" placeholder="เช่น น้องมายด์, คุณแพรว" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[#5E3443]">คะแนนความประทับใจ</label>
+              <div class="flex items-center gap-2">
+                ${[1, 2, 3, 4, 5].map(i => `
+                  <button type="button" onclick="reviewDraft.rating = ${i}; renderPublicView(); playChime();" class="p-1.5 rounded-xl bg-pink-50/70 hover:bg-pink-100 transition">
+                    ${SVG_ICONS.star('w-6 h-6', i <= reviewDraft.rating)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[#5E3443]">เลือกสติกเกอร์อารมณ์</label>
+              <div class="flex items-center gap-2">
+                ${['heart', 'ribbon', 'crown', 'sparkle', 'petal'].map(st => `
+                  <button type="button" onclick="reviewDraft.sticker = '${st}'; renderPublicView();" class="w-10 h-10 rounded-xl border flex items-center justify-center transition ${reviewDraft.sticker === st ? 'bg-pink-100 border-pink-400 scale-105' : 'bg-white border-pink-100'}">
+                    ${SVG_ICONS[st]('w-5 h-5')}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[#5E3443]">ข้อความรีวิว</label>
+              <textarea rows="3" oninput="reviewDraft.comment = this.value" placeholder="เล่าความประทับใจให้เพื่อนๆ ฟังได้เลย..." class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs focus:outline-none focus:border-pink-400">${escapeHtml(reviewDraft.comment)}</textarea>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[#5E3443]">แนบรูปสินค้า (ไม่บังคับ)</label>
+              <input type="file" accept="image/*" onchange="readFileAsDataUrl(this.files[0], (d) => { reviewDraft.image_url = d; renderPublicView(); })" class="w-full text-xs text-[#7C5363]" />
+              ${reviewDraft.image_url ? `<img src="${escapeHtml(reviewDraft.image_url)}" class="w-24 h-24 object-cover rounded-xl border border-pink-200 mt-1" />` : ''}
+            </div>
+
+            <button onclick="submitReview(event)" class="glossy-btn w-full py-3 rounded-full text-sm font-semibold">ส่งรีวิวความน่ารัก</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitReview(event) {
+      if (!reviewDraft.nickname.trim() || !reviewDraft.comment.trim()) {
+        showToast('กรุณากรอกชื่อเล่นและข้อความรีวิวก่อนส่ง', 'warning');
+        return;
+      }
+      const newRev = {
+        id: 'rev-' + Date.now(),
+        nickname: reviewDraft.nickname.trim(),
+        rating: reviewDraft.rating,
+        comment: reviewDraft.comment.trim(),
+        image_url: reviewDraft.image_url || '',
+        sticker: reviewDraft.sticker || 'heart',
+        is_approved: true,
+        is_pinned: false,
+        created_at: new Date().toISOString()
+      };
+      state.reviews.unshift(newRev);
+      saveState();
+      if (sbClient) {
+        sbClient.from('reviews').insert([{
+          nickname: newRev.nickname,
+          rating: newRev.rating,
+          comment: newRev.comment,
+          image_url: newRev.image_url,
+          sticker: newRev.sticker,
+          is_approved: true,
+          is_pinned: false
+        }]).then(() => {});
+      }
+      reviewDraft = { nickname: '', rating: 5, comment: '', sticker: 'heart', image_url: '' };
+      reviewModalOpen = false;
+      spawnClickBurst(event.clientX, event.clientY);
+      playChime();
+      showToast('ขอบคุณสำหรับรีวิวสุดน่ารักค่ะ', 'success');
+      renderPublicView();
+    }
+
+    // ---------- Admin Backend Dashboard (#/admin) ----------
+    function renderAdminView() {
+      const app = document.getElementById('app');
+      document.body.setAttribute('data-theme', state.site.theme || 'rose');
+      renderMusicWidget();
+
+      if (!isDemoAdmin && !isSbAuthenticated) {
+        app.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="princess-card w-full max-w-[420px] p-6 bg-white/95 space-y-4 text-center">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center">
+                ${SVG_ICONS.crown('w-8 h-8')}
+              </div>
+              <div>
+                <h1 class="font-display text-xl font-bold text-[#5E3443]">ระบบจัดการหลังบ้าน (Admin)</h1>
+                <p class="text-xs text-[#9B6F80] mt-1">เข้าสู่ระบบด้วย Supabase Auth หรือเข้าสู่โหมดทดลองเพื่อปรับแต่งหน้าเว็บได้ทันที</p>
+              </div>
+              <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-left">
+                <div>
+                  <label class="text-xs font-medium text-[#5E3443]">อีเมลผู้ดูแล</label>
+                  <input id="admin-email" type="email" placeholder="admin@princessribbon.com" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#5E3443]">รหัสผ่าน</label>
+                  <input id="admin-password" type="password" placeholder="รหัสผ่าน Supabase Auth" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs focus:outline-none focus:border-pink-400" />
+                </div>
+                <button type="submit" class="glossy-btn w-full py-2.5 rounded-full text-xs font-semibold">เข้าสู่ระบบด้วย Supabase</button>
+              </form>
+              <div class="relative py-1">
+                <div class="border-t border-pink-200"></div>
+                <span class="bg-white px-2 text-[10px] text-[#9B6F80] absolute left-1/2 -translate-x-1/2 -top-1.5">หรือ</span>
+              </div>
+              <button onclick="isDemoAdmin = true; renderAdminView(); showToast('เข้าสู่โหมดทดลอง (Demo Mode) แล้ว', 'success'); playChime();" class="gold-btn w-full py-2.5 rounded-full text-xs font-semibold">
+                เข้าสู่โหมดทดลอง (Demo Mode)
+              </button>
+              <button onclick="navigateTo('public')" class="inline-flex items-center gap-1 text-xs text-[#9B6F80] hover:text-[#D94E78]">
+                ${SVG_ICONS.back('w-3.5 h-3.5')} กลับไปหน้าร้าน
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const tabs = [
+        { id: 'profile', label: 'โปรไฟล์ & กรอบรูป', icon: SVG_ICONS.crown('w-4 h-4') },
+        { id: 'effects', label: 'เอฟเฟกต์ & เพลง', icon: SVG_ICONS.music('w-4 h-4') },
+        { id: 'payment', label: 'การชำระเงิน', icon: SVG_ICONS.note('w-4 h-4') },
+        { id: 'links', label: 'ลิงก์ติดต่อ', icon: SVG_ICONS.ribbon('w-4 h-4') },
+        { id: 'reviews', label: 'จัดการรีวิว', icon: SVG_ICONS.heart('w-4 h-4') },
+        { id: 'supabase', label: 'ตั้งค่า Supabase & SQL', icon: SVG_ICONS.db('w-4 h-4') }
+      ];
+
+      app.innerHTML = `
+        <div class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-12 space-y-4">
+          <!-- Top Admin Header -->
+          <header class="princess-card p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 bg-white/95">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center">
+                ${SVG_ICONS.crown('w-6 h-6')}
+              </div>
+              <div>
+                <h1 class="font-display text-base sm:text-lg font-bold text-[#5E3443]">Admin Dashboard</h1>
+                <p class="text-[11px] text-[#9B6F80]">${isSbAuthenticated ? 'เชื่อมต่อ Supabase Auth แล้ว' : 'โหมดทดลอง (บันทึกใน localStorage)'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="navigateTo('public')" class="px-3.5 py-2 rounded-full bg-pink-50 border border-pink-200 text-xs font-medium text-[#D94E78] inline-flex items-center gap-1.5">
+                ${SVG_ICONS.eye('w-3.5 h-3.5')} ดูหน้าร้าน
+              </button>
+              <button onclick="isDemoAdmin = false; isSbAuthenticated = false; renderAdminView();" class="px-3.5 py-2 rounded-full border border-pink-200 text-xs font-medium text-[#9B6F80]">
+                ออกจากระบบ
+              </button>
+            </div>
+          </header>
+
+          <!-- Navigation Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${tabs.map(t => `
+              <button onclick="adminTab = '${t.id}'; renderAdminView();" class="px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition border ${adminTab === t.id ? 'glossy-btn border-transparent' : 'bg-white/90 text-[#7C5363] border-pink-200 hover:bg-pink-50'}">
+                ${t.icon}<span>${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Tab Content -->
+          <section class="princess-card p-4 sm:p-6 bg-white/95">
+            ${renderAdminTabContent()}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAdminTabContent() {
+      if (adminTab === 'profile') {
+        return `
+          <div class="space-y-4">
+            <h2 class="font-display text-base font-bold text-[#5E3443]">ตั้งค่าโปรไฟล์ กรอบรูป & ธีมเจ้าหญิง</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">ชื่อร้าน</label>
+                <input type="text" value="${escapeHtml(state.site.shop_name)}" onchange="state.site.shop_name = this.value; saveState(); showToast('บันทึกชื่อร้านแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">ข้อความสถานะ (Badge)</label>
+                <input type="text" value="${escapeHtml(state.site.status_text)}" onchange="state.site.status_text = this.value; saveState(); showToast('บันทึกสถานะแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-medium text-[#5E3443]">คำอธิบายร้าน (Bio)</label>
+                <textarea rows="2" onchange="state.site.bio = this.value; saveState(); showToast('บันทึกคำอธิบายแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs">${escapeHtml(state.site.bio)}</textarea>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">ธีมสี Princess Pink</label>
+                <select onchange="state.site.theme = this.value; saveState(); renderAdminView(); showToast('เปลี่ยนธีมสีแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs bg-white">
+                  <option value="rose" ${state.site.theme === 'rose' ? 'selected' : ''}>Rose Pink (ชมพูเจ้าหญิง)</option>
+                  <option value="peach" ${state.site.theme === 'peach' ? 'selected' : ''}>Peach Blossom (ชมพูพีช)</option>
+                  <option value="lavender" ${state.site.theme === 'lavender' ? 'selected' : ''}>Royal Lavender (ม่วงลาเวนเดอร์)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">กรอบรูปโปรไฟล์ (Preset)</label>
+                <select onchange="state.site.frame_preset = this.value; state.site.custom_frame_url=''; saveState(); showToast('เปลี่ยนกรอบรูปแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs bg-white">
+                  ${Object.entries(FRAME_PRESETS).map(([k, v]) => `<option value="${k}" ${state.site.frame_preset === k ? 'selected' : ''}>${v.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">อัปโหลดรูปปก (Cover PNG/JPG)</label>
+                <input type="file" accept="image/*" onchange="readFileAsDataUrl(this.files[0], (d)=>{ state.site.cover_url = d; saveState(); showToast('อัปเดตรูปปกแล้ว'); })" class="w-full mt-1 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">อัปโหลดรูปโปรไฟล์ (Avatar)</label>
+                <input type="file" accept="image/*" onchange="readFileAsDataUrl(this.files[0], (d)=>{ state.site.avatar_url = d; saveState(); showToast('อัปเดตรูปโปรไฟล์แล้ว'); })" class="w-full mt-1 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-medium text-[#5E3443]">อัปโหลดกรอบรูป PNG โปร่งใสแบบกำหนดเอง (จะแทนที่ Preset)</label>
+                <input type="file" accept="image/png,image/webp,image/svg+xml" onchange="readFileAsDataUrl(this.files[0], (d)=>{ state.site.custom_frame_url = d; saveState(); showToast('อัปโหลดกรอบรูป PNG แล้ว'); })" class="w-full mt-1 text-xs" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (adminTab === 'effects') {
+        return `
+          <div class="space-y-5">
+            <h2 class="font-display text-base font-bold text-[#5E3443]">จัดการเอฟเฟกต์ & เพลงประกอบ</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-pink-50/50 border border-pink-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-[#5E3443]">เอฟเฟกต์ของร่วง (Falling Overlay)</span>
+                  <input type="checkbox" ${state.site.falling_enabled ? 'checked' : ''} onchange="state.site.falling_enabled = this.checked; saveState(); renderFallingParticles(); showToast('อัปเดตเอฟเฟกต์แล้ว');" class="w-4 h-4 accent-pink-500" />
+                </div>
+                <p class="text-[11px] text-[#9B6F80]">ใช้ SVG/PNG แทนอีโมจิ เช่น กลีบกุหลาบ โบว์ ประกายดาว มงกุฎ</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-pink-50/50 border border-pink-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-[#5E3443]">เอฟเฟกต์คลิกกระจาย (Click Burst)</span>
+                  <input type="checkbox" ${state.site.burst_enabled ? 'checked' : ''} onchange="state.site.burst_enabled = this.checked; saveState(); showToast('อัปเดต Click Burst แล้ว');" class="w-4 h-4 accent-pink-500" />
+                </div>
+                <p class="text-[11px] text-[#9B6F80]">เมื่อแตะปุ่มหรือรูปโปรไฟล์ จะมีสติกเกอร์เด้งพร้อมเสียงกระดิ่ง</p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-[#5E3443]">รายการเพลง (Music Playlist)</h3>
+                <button onclick="addTrackPrompt()" class="glossy-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1">${SVG_ICONS.plus('w-3.5 h-3.5')} เพิ่มเพลง</button>
+              </div>
+              ${state.tracks.map((tr, idx) => `
+                <div class="p-3 rounded-xl bg-white border border-pink-200 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                  <input type="text" value="${escapeHtml(tr.title)}" onchange="state.tracks[${idx}].title = this.value; saveState();" class="px-2.5 py-1.5 rounded-lg border border-pink-100 text-xs flex-1 min-w-[140px]" placeholder="ชื่อเพลง" />
+                  <input type="text" value="${escapeHtml(tr.audio_url)}" onchange="state.tracks[${idx}].audio_url = this.value; saveState();" class="px-2.5 py-1.5 rounded-lg border border-pink-100 text-xs flex-1 min-w-[160px]" placeholder="URL ไฟล์ MP3 (เว้นว่าง = กล่องดนตรี)" />
+                  <button onclick="state.tracks.splice(${idx}, 1); saveState(); renderAdminView();" class="p-2 rounded-lg text-rose-500 hover:bg-rose-50">${SVG_ICONS.trash('w-4 h-4')}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (adminTab === 'payment') {
+        return `
+          <div class="space-y-4">
+            <h2 class="font-display text-base font-bold text-[#5E3443]">จัดการข้อมูลการชำระเงิน & QR Code</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">เลขบัญชี KBANK</label>
+                <input type="text" value="${escapeHtml(state.payment.kbank_number)}" onchange="state.payment.kbank_number = this.value; saveState(); showToast('บันทึกแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">ชื่อบัญชี KBANK</label>
+                <input type="text" value="${escapeHtml(state.payment.kbank_name)}" onchange="state.payment.kbank_name = this.value; saveState(); showToast('บันทึกแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">เบอร์ TrueMoney Wallet</label>
+                <input type="text" value="${escapeHtml(state.payment.wallet_number)}" onchange="state.payment.wallet_number = this.value; saveState(); showToast('บันทึกแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">ชื่อบัญชี Wallet</label>
+                <input type="text" value="${escapeHtml(state.payment.wallet_name)}" onchange="state.payment.wallet_name = this.value; saveState(); showToast('บันทึกแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">ชื่อบัญชี PromptPay</label>
+                <input type="text" value="${escapeHtml(state.payment.promptpay_name)}" onchange="state.payment.promptpay_name = this.value; saveState(); showToast('บันทึกแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">อัปโหลดรูป PromptPay QR PNG</label>
+                <input type="file" accept="image/*" onchange="readFileAsDataUrl(this.files[0], (d)=>{ state.payment.promptpay_qr_url = d; saveState(); showToast('อัปเดตรูป QR แล้ว'); })" class="w-full mt-1 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-medium text-[#5E3443]">ข้อความโน้ตแปะสลิปโอนเงิน</label>
+                <input type="text" value="${escapeHtml(state.payment.slip_memo_text)}" onchange="state.payment.slip_memo_text = this.value; saveState(); showToast('บันทึกข้อความโน้ตแล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (adminTab === 'links') {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-base font-bold text-[#5E3443]">จัดการลิงก์ติดต่อ & ปุ่ม LINE</h2>
+              <button onclick="state.links.push({ id: 'lnk-'+Date.now(), title: 'ลิงก์ใหม่', subtitle: '', url: 'https://', icon_type: 'shop', icon_url: '', sort_order: state.links.length+1, is_visible: true }); saveState(); renderAdminView();" class="glossy-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1">${SVG_ICONS.plus('w-3.5 h-3.5')} เพิ่มลิงก์</button>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#5E3443]">URL ปุ่มหลัก LINE (สั่งซื้อ / ติดต่อ)</label>
+              <input type="text" value="${escapeHtml(state.site.line_url)}" onchange="state.site.line_url = this.value; saveState(); showToast('บันทึก URL LINE แล้ว');" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-pink-200 text-xs" />
+            </div>
+            <div class="space-y-2.5">
+              ${state.links.map((lnk, idx) => `
+                <div class="p-3 rounded-xl bg-white border border-pink-200 space-y-2">
+                  <div class="grid sm:grid-cols-3 gap-2">
+                    <input type="text" value="${escapeHtml(lnk.title)}" onchange="state.links[${idx}].title = this.value; saveState();" placeholder="ชื่อปุ่ม" class="px-2.5 py-1.5 rounded-lg border border-pink-100 text-xs" />
+                    <input type="text" value="${escapeHtml(lnk.subtitle || '')}" onchange="state.links[${idx}].subtitle = this.value; saveState();" placeholder="คำอธิบายสั้น" class="px-2.5 py-1.5 rounded-lg border border-pink-100 text-xs" />
+                    <input type="text" value="${escapeHtml(lnk.url)}" onchange="state.links[${idx}].url = this.value; saveState();" placeholder="https://..." class="px-2.5 py-1.5 rounded-lg border border-pink-100 text-xs" />
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <label class="inline-flex items-center gap-1.5">
+                      <input type="checkbox" ${lnk.is_visible ? 'checked' : ''} onchange="state.links[${idx}].is_visible = this.checked; saveState();" class="accent-pink-500" />
+                      แสดงบนหน้าร้าน
+                    </label>
+                    <div class="flex items-center gap-1">
+                      <button onclick="moveLink(${idx}, -1)" class="p-1.5 rounded-lg border border-pink-100 hover:bg-pink-50">${SVG_ICONS.arrowUp('w-3.5 h-3.5')}</button>
+                      <button onclick="moveLink(${idx}, 1)" class="p-1.5 rounded-lg border border-pink-100 hover:bg-pink-50">${SVG_ICONS.arrowDown('w-3.5 h-3.5')}</button>
+                      <button onclick="state.links.splice(${idx}, 1); saveState(); renderAdminView();" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50">${SVG_ICONS.trash('w-3.5 h-3.5')}</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (adminTab === 'reviews') {
+        return `
+          <div class="space-y-4">
+            <h2 class="font-display text-base font-bold text-[#5E3443]">จัดการรีวิวลูกค้า (${state.reviews.length})</h2>
+            <div class="space-y-2.5">
+              ${state.reviews.map((rev, idx) => `
+                <div class="p-3.5 rounded-xl bg-white border border-pink-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-[#5E3443]">${escapeHtml(rev.nickname)}</span>
+                      <span class="text-[11px] text-amber-600">${rev.rating} ดาว</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full ${rev.is_approved ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${rev.is_approved ? 'อนุมัติแล้ว' : 'ซ่อนอยู่'}</span>
+                      ${rev.is_pinned ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">ปักหมุด</span>` : ''}
+                    </div>
+                    <p class="text-xs text-[#6E4554]">${escapeHtml(rev.comment)}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="state.reviews[${idx}].is_approved = !state.reviews[${idx}].is_approved; saveState(); renderAdminView();" class="px-2.5 py-1.5 rounded-lg border border-pink-200 text-[11px] hover:bg-pink-50">${rev.is_approved ? 'ซ่อน' : 'อนุมัติ'}</button>
+                    <button onclick="state.reviews[${idx}].is_pinned = !state.reviews[${idx}].is_pinned; saveState(); renderAdminView();" class="px-2.5 py-1.5 rounded-lg border border-amber-200 text-[11px] hover:bg-amber-50">${rev.is_pinned ? 'เลิกปักหมุด' : 'ปักหมุด'}</button>
+                    <button onclick="state.reviews.splice(${idx}, 1); saveState(); renderAdminView();" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50">${SVG_ICONS.trash('w-4 h-4')}</button>
+                  </div>
+                </div>
+              `).join('') || `<p class="text-xs text-center text-[#9B6F80] py-4">ยังไม่มีรีวิว</p>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (adminTab === 'supabase') {
+        return `
+          <div class="space-y-4">
+            <h2 class="font-display text-base font-bold text-[#5E3443]">ตั้งค่าการเชื่อมต่อ Supabase & SQL Schema</h2>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">Supabase Project URL</label>
+                <input id="sb-url" type="text" value="${escapeHtml(sbConfig.url)}" placeholder="https://xxxx.supabase.co" class="w-full mt-1 px-3 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#5E3443]">Supabase Anon Public Key</label>
+                <input id="sb-key" type="text" value="${escapeHtml(sbConfig.anonKey)}" placeholder="eyJhbGciOi..." class="w-full mt-1 px-3 py-2 rounded-xl border border-pink-200 text-xs" />
+              </div>
+            </div>
+            <button onclick="saveSupabaseConfig()" class="glossy-btn px-4 py-2 rounded-full text-xs font-semibold">บันทึกและเชื่อมต่อ Supabase</button>
+
+            <div class="space-y-2 pt-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#5E3443]">SQL Schema สำหรับวางใน Supabase SQL Editor</span>
+                <button onclick="copyText(SUPABASE_SQL_SCHEMA, 'คัดลอก SQL Schema แล้ว')" class="gold-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1">${SVG_ICONS.copy('w-3.5 h-3.5')} คัดลอก SQL</button>
+              </div>
+              <pre class="p-3.5 rounded-xl bg-[#2D1E26] text-[#FFE8F0] text-[11px] overflow-x-auto max-h-64 leading-relaxed">${escapeHtml(SUPABASE_SQL_SCHEMA)}</pre>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function addTrackPrompt() {
+      state.tracks.push({ id: 'trk-' + Date.now(), title: 'เพลงใหม่', artist: 'Princess Music', audio_url: '', sort_order: state.tracks.length + 1 });
+      saveState();
+      renderAdminView();
+    }
+
+    function moveLink(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.links.length) return;
+      const tmp = state.links[idx];
+      state.links[idx] = state.links[target];
+      state.links[target] = tmp;
+      state.links.forEach((l, i) => { l.sort_order = i + 1; });
+      saveState();
+      renderAdminView();
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sb-url').value.trim();
+      const anonKey = document.getElementById('sb-key').value.trim();
+      sbConfig = { url, anonKey };
+      localStorage.setItem(STORAGE_SB_KEY, JSON.stringify(sbConfig));
+      initSupabase();
+      showToast('บันทึกการตั้งค่า Supabase แล้ว', 'success');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      if (!sbClient) {
+        showToast('ยังไม่ได้เชื่อมต่อ Supabase กดปุ่มเข้าสู่โหมดทดลองได้ทันที', 'warning');
+        return;
+      }
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const { error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast('เข้าสู่ระบบไม่สำเร็จ: ' + error.message, 'warning');
+      } else {
+        isSbAuthenticated = true;
+        showToast('เข้าสู่ระบบ Supabase สำเร็จ', 'success');
+        renderAdminView();
+      }
+    }
+
+    function navigateTo(route) {
+      currentRoute = route;
+      window.location.hash = route === 'admin' ? '#/admin' : '#/';
+      if (route === 'admin') {
+        renderAdminView();
+      } else {
+        renderPublicView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('hashchange', () => {
+      currentRoute = window.location.hash === '#/admin' ? 'admin' : 'public';
+      if (currentRoute === 'admin') renderAdminView();
+      else renderPublicView();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bgAudioEl = document.getElementById('bg-audio');
+      initSupabase();
+      renderFallingParticles();
+      if (currentRoute === 'admin') renderAdminView();
+      else renderPublicView();
+    });
+  </script>
+</body>
+</html>
